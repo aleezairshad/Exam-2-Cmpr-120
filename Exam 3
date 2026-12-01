@@ -1,0 +1,316 @@
+//Name: Christian Giron
+//Date: 10/21/2026
+//Description: Exam 3 
+
+
+#include "input.h"
+#include <fstream>
+#include <vector>
+#include <iomanip>
+#include <algorithm>
+#include <cctype>
+using namespace std;
+
+
+void displayBanner();
+string OptionA();
+void OptionB(string filename);
+void OptionC(string filename);
+void OptionD(string filename);
+int main()
+{
+	string filename = "unknown";
+	do
+	{
+		system("cls");
+		
+		displayBanner(); //like a gucci belt, let them know you have style
+		
+		cout << "\nCMPR120 Exam#3 - characters and strings by Christian Giron (10/21/2026)";
+		cout << "\n" << string(90, char(205));
+		cout << "\n    A. Confirm Data Textfile";
+		cout << "\n    B. Get Statistic Textlines";
+		cout << "\n    C. Get Statistic Words";
+		cout << "\n    D. Get Statistic Characters";
+		cout << "\n" << string(90, char(196));
+		cout << "\n    Q. Quit";
+		cout << "\n" << string(90, char(205));
+		switch (toupper(inputChar("\n    Option: ", static_cast<string>
+			("ABCDQ"))))
+		{
+		case 'Q': exit(0);
+		case 'A':
+			filename = OptionA();
+			break;
+		case 'B':
+			OptionB(filename);
+			break;
+		case 'C':
+			OptionC(filename);
+			break;
+		case 'D':
+			OptionD(filename);
+			break;
+		}
+		system("pause");
+	} while (true);
+}
+void displayBanner()
+{
+	vector<string> banner;
+	banner.push_back("WDECAHEDRONIJYSOCT");
+	banner.push_back("NICHOLASHISBQUACHC");
+	banner.push_back("PROGRAMMINGWXCOTHH");
+	banner.push_back("TETRAHEDRONCCAMAPA");
+	banner.push_back("VMZSTRINGSUSCVGHJR");
+	banner.push_back("TCOMPUTERSCIENCEOA");
+	banner.push_back("USYXHEXAHEDRONIDDC");
+	banner.push_back("CWHATMHAVECTORSRZT"); 
+	banner.push_back("NAPROFESSORYORFOVE");
+	banner.push_back("MTEZLSSPHEREQBNNNR"); 
+	banner.push_back("AUMXFHCMNWYXANJIJS");
+	banner.push_back("NTJYICOSAHEDRONBBZ");
+
+	string pad(25, ' ');
+	int width = banner[0].length() * 2 + 1;
+
+	cout << "\n" << pad << char(218);
+	for (int i = 0; i < width; i++)
+		cout << char(196);
+	cout << char(191);
+
+	for (int r = 0; r < banner.size(); r++)
+	{
+		cout << "\n" << pad << char(179);
+		for (int c = 0; c < banner[r].length(); c++)
+			cout << " " << banner[r][c];
+		cout << " " << char(179);
+	}
+
+	cout << "\n" << pad << char(192);
+	for (int i = 0; i < width; i++)
+		cout << char(196);
+	cout << char(217);
+}
+void OptionB(string filename)
+{
+	system("cls");
+	cout << "\nB) Get Statistic Textlines";
+	cout << "\n" << string(90, char(205)) << "\n";
+
+	ifstream infile;
+	//open the file, the opposite of what I do with my PDF textbook, the one that is deffinitely NOT pirated
+	infile.open(filename);
+	//validate the file make sure its not a fake one princess diana trys to slip in
+	if (infile.fail())
+	{
+		cout << "\nERROR: File, " << filename << ", cannot be found.\n";
+		return;
+	}
+	string input;
+	vector<string> lines;
+	//read data from the file and push_back into the vector... push_back pff, I prefer push_fROnt 
+	while (getline(infile, input))
+	{
+		lines.push_back(input);
+	}
+	infile.close();
+
+	if (lines.empty())
+	{
+		cout << "\nERROR: File, " << filename << ", is empty.\n"; 
+		return;
+	}
+
+	cout << "\n" << setw(5) << right << "line#" << " " << setw(110) << left << "text" << setw(6) << right << "length";
+	cout << "\n" << string(122, char(196));
+
+	for (int i = 0; i < lines.size(); i++)
+
+		cout << "\n" << setw(5) << right << i + 1 << " " << setw(110) << left <<
+		lines[i] << setw(6) << right << lines[i].length();
+
+	cout << "\n\n" << "#lines: " << lines.size() << "\n\n";
+}
+void OptionC(string filename)
+{
+	system("cls");
+	cout << "\nC) Get Statistic Words";
+	cout << "\n" << string(90, char(205)) << "\n";
+
+	ifstream infile;
+	infile.open(filename);
+	if (infile.fail())
+	{
+		cout << "\nERROR: File, " << filename << ", cannot be found.\n";
+		return;			// I wonder if this is Princess Diana trying a switcharoo, I hope not, but I guess we'll never know...
+	}
+
+	vector<string> words;
+	vector<string> invalidWords; // Yk I like using invalid words, it makes me feel like a rebel
+	string token;
+	while (infile >> token)
+	{
+		if (token.empty())
+			continue;
+
+		string raw = token;
+		int start = 0;
+		int end = static_cast<int>(token.length()) - 1;
+		while (start <= end && ispunct(static_cast<unsigned char>(token[start])))
+			start++;
+		while (end >= start && ispunct(static_cast<unsigned char>(token[end])))
+			end--;
+
+		if (start > end)
+		{
+			if (!(raw.length() == 1 && ispunct(static_cast<unsigned char>(raw[0]))))
+				invalidWords.push_back(raw);
+			continue;
+		}
+
+		token = token.substr(start, end - start + 1);
+
+		bool valid = true;
+		for (int i = 0; i < token.length(); i++)
+		{
+			if (!isalpha(static_cast<unsigned char>(token[i])) && token[i] != '\'' && token[i] != '-')
+			{
+				valid = false;
+				break;
+			}
+		}
+		if (valid)
+			words.push_back(token);
+		else
+			invalidWords.push_back(token); 
+	}
+	infile.close(); // Like a law abiding, tax paying citizen
+
+	if (words.empty() && invalidWords.empty())
+	{
+		cout << "\nERROR: File, " << filename << ", contains no valid words.\n";
+		return;
+	}
+
+	sort(words.begin(), words.end());
+	sort(invalidWords.begin(), invalidWords.end());
+
+	vector<string> uniqueWords; // I like unique words, they make me feel special
+	vector<int> counts;
+	for (int i = 0; i < words.size(); i++)
+	{
+		if (i == 0 || words[i] != words[i - 1])
+		{
+			uniqueWords.push_back(words[i]);
+			counts.push_back(1);
+		}
+		else
+			counts[counts.size() - 1]++;
+	}
+
+	vector<string> uniqueInvalid; // That's what my 5th grade teacher called me, unique, or was it "Get that out of ur mouth", idr
+	vector<int> invalidCounts;
+	for (int i = 0; i < invalidWords.size(); i++)
+	{
+		if (i == 0 || invalidWords[i] != invalidWords[i - 1])
+		{
+			uniqueInvalid.push_back(invalidWords[i]);
+			invalidCounts.push_back(1);
+		}
+		else
+			invalidCounts[invalidCounts.size() - 1]++;
+	}
+
+	cout << "\nValid word(s) : " << words.size() << " counts";
+	cout << "\n\n" << setw(25) << left << "word" << setw(15) << right << "frequencies";
+	cout << "\n" << string(40, char(196));
+
+	for (int i = 0; i < uniqueWords.size(); i++)
+		cout << "\n" << setw(25) << left << uniqueWords[i] << setw(15) << right << counts[i];
+
+	cout << "\n\nInvalid word(s) : " << invalidWords.size() << " counts";
+	cout << "\n\n" << setw(25) << left << "word" << setw(15) << right << "frequencies";
+	cout << "\n" << string(40, char(196));
+
+	for (int i = 0; i < uniqueInvalid.size(); i++)
+
+		cout << "\n" << setw(25) << left << uniqueInvalid[i] << setw(15) << right << invalidCounts[i];
+	cout << "\n\n";
+	// I wonder who's gonna to read this...
+}
+void OptionD(string filename)
+{
+	system("cls");
+	cout << "\nD) Get Statistic Characters";
+	cout << "\n" << string(90, char(205)) << "\n";
+
+	ifstream infile;
+	infile.open(filename);
+	if (infile.fail())
+	{
+		cout << "\nERROR: File, " << filename << ", cannot be found.\n";
+		return; // probably Princess Diana trying to pull a fast one, but I won't let her
+	}
+
+	int freq[128] = { 0 }; // why 128 you may ask? well it's simple... i like the number 128, it makes me feel like a computer genius
+	int total = 0;
+	char ch;
+	while (infile.get(ch))
+	{
+		unsigned char uch = static_cast<unsigned char>(ch);
+		if (uch >= 32 && uch <= 126)
+		{
+			freq[uch]++;
+			total++;
+		}
+	}
+	infile.close(); // I like to close my files, it furfills my fantasy of being a responsible adult
+
+	if (total == 0)
+	{
+		cout << "\nERROR: File, " << filename << ", is empty.\n";
+		return;
+	}
+
+	cout << "\n" << setw(12) << right << "character" << " " << setw(15) << right << "frequencies";
+	cout << "\n" << string(12, char(196)) << " " << string(15, char(196));
+	for (int i = 32; i <= 126; i++)
+	{
+		if (freq[i] > 0)
+		{
+			string symbol = "'";
+			symbol += static_cast<char>(i);
+			symbol += "'";
+			cout << "\n" << setw(12) << right << symbol << " " << setw(15) << right << freq[i];
+		}
+	}
+	cout << "\n" << string(12, char(196)) << " " << string(15, char(196));
+	cout << "\n" << setw(12) << right << "total" << " " << setw(15) << right << total << "\n\n";
+}
+
+//I still can't believe someone would the class textbook, honestly the lamest shi to steal... 
+//like why, just why, was it for the thrill?? is that what gets you off??
+//theses freaky deeks, it's a sick world we're livin in I tell ya, sick!...
+
+string OptionA()
+{
+	system("cls");
+	cout << "\nA) Confirm Data Textfile";
+	cout << "\n" << string(90, char(205));
+
+	//prompt the user for the real file name, not some fake one that Princess Diana is trying to slip in
+	string filename = inputString("\nSpecify the data text file name: ", true);
+	ifstream infile;
+	//open the file or don't open the file, that is the question
+	infile.open(filename);
+	//validate the file because I don't want to be tricked
+	if (infile.fail())
+	{
+		cout << "\nERROR: File, " << filename << ", cannot be found.\n";
+		return "unknown"; // like if the Prof Q will give me extra credit for this  \_(- _ -)_/ , I don't think so, but I can dream... or be delusional
+	}
+	infile.close(); // bc if you don't, prof Q will give you 1000 years of bad luck... I don't make the rules, I just work here
+	cout << "\nCONFIRMATION: File, " << filename << ", is found and ready to be analyzed.\n";
+	return filename;
+}
